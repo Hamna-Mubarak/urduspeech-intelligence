@@ -1,0 +1,9 @@
+snr_db,model,f1_macro
+clean,XGBoost,0.47751192572842616
+clean,whisper_base + logreg,0.6038601487773265
+20,XGBoost,0.3835273259196283
+20,whisper_base + logreg,0.5256160592561148
+10,XGBoost,0.3150801442659664
+10,whisper_base + logreg,0.507231758199871
+0,XGBoost,0.23809483810291415
+0,whisper_base + logreg,0.42631576287911

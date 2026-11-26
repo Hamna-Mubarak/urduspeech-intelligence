@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/audio/
+data/processed/*.npy
+data/processed/*.parquet
+data/metadata/corpus/
+data/metadata/benchmark/
+reports/*.log
+.env
+logs/
+
+# rebuilt by step 1 (build_metadata); not needed by the app
+data/processed/corpus_metadata.csv
+data/metadata/repo_files.txt

@@ -1,0 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+transformers>=4.44
+numpy
+pandas<4
+scikit-learn>=1.4
+xgboost-cpu
+librosa>=0.10
+soundfile
+plotly
+streamlit>=1.40
+joblib
+speechbrain>=1.0
+jiwer

@@ -1,0 +1,29 @@
+{
+  "threshold": 0.825,
+  "eer": 0.08107301611049661,
+  "n_windows": 656,
+  "n_same_pairs": 679,
+  "n_diff_pairs": 214161,
+  "mean_dist_same": 0.5709407329559326,
+  "mean_dist_diff": 0.9364526867866516,
+  "speaker_encoder": "ecapa",
+  "eer_threshold": 0.8015525341033936,
+  "min_cluster": 1,
+  "train_ser": 0.1634575618916414,
+  "n_conversations": 60,
+  "count_accuracy": 0.6166666666666667,
+  "count_mae": 0.4166666666666667,
+  "mean_speaker_error_rate": 0.14502389291790346,
+  "by_true_speakers": [
+    {
+      "true_speakers": 2,
+      "speaker_error_rate": 0.10866651716777291,
+      "ok": 0.7
+    },
+    {
+      "true_speakers": 3,
+      "speaker_error_rate": 0.181381268668034,
+      "ok": 0.5333333333333333
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "embedding",
+  "encoder_key": "whisper_base",
+  "layer": "mean",
+  "labels": [
+    "neutral",
+    "happy",
+    "angry",
+    "sad",
+    "fear"
+  ],
+  "display_name": "whisper_base + logreg",
+  "test_macro_f1": 0.6038601487773265,
+  "test_accuracy": 0.6097560975609756,
+  "trained_on": "UrduSpeech short clips, speaker-independent train split"
+}

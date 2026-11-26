@@ -1,0 +1,7 @@
+file,label
+neutral_US-CS_interview.wav,US-CS interview clip (labelled neutral)
+happy_US-CS_comedy.wav,US-CS comedy clip (labelled happy)
+angry_US-CS_comedy.wav,US-CS comedy clip (labelled angry)
+sad_US-CS_poetry.wav,US-CS poetry clip (labelled sad)
+fear_US-CS_drama.wav,US-CS drama clip (labelled fear)
+two_speakers_US-CS.wav,Two US-CS clips joined (two different speakers)
