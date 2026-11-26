@@ -176,11 +176,12 @@ clips: speaker-count accuracy {dz['count_accuracy']:.0%}, mean speaker error rat
                   " GPU fine-tuning of the SER encoder is the other main direction for future work.")
     out.append(f"""## 5. Application
 
-Streamlit app (`app/streamlit_app.py`): upload or choose a sample → Whisper transcript with timestamps
-(Nastaliq rendering, .txt/.srt export) → emotion distribution and timeline from the deployed model
-(**{model['display_name']}**, test macro-F1 {model['test_macro_f1']:.3f}) → pitch, pauses, speaking rate,
-Whisper language-ID and Code-Mixing Index → speaker turns → extractive keywords and key statements →
-Markdown/JSON report. Separate pages show model results, dataset statistics and limitations.
+Streamlit app (`app/streamlit_app.py`), deployed on Streamlit Community Cloud: upload a file, record from the
+microphone or pick a dataset example → one click runs everything → emotion card and timeline from the deployed
+model (**{model['display_name']}**, test macro-F1 {model['test_macro_f1']:.3f}) → Whisper large-v3-turbo (int8)
+transcript with timestamps and speaker labels (Nastaliq rendering, .txt/.srt export) → speaker turns → pitch,
+pauses and speaking rate → Markdown report. A second page shows model results, transcription accuracy,
+dataset statistics and limitations.
 
 ## 6. Limitations and responsible use
 

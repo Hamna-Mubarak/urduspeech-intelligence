@@ -154,6 +154,7 @@ Whisper (normalised WER/CER, 50 clips per subset):
 |---|---|---|---|---|---|
 | whisper-base | auto | 0.673 | 0.234 | 0.595 | 0.526 |
 | whisper-base | urdu | 0.647 | 0.936 | 0.489 | 0.676 |
+| whisper-large-v3-turbo | urdu | 0.436 | 0.938 | 0.194 | 0.496 |
 | whisper-small | auto | 0.791 | 0.263 | 0.715 | 0.621 |
 | whisper-small | urdu | 0.572 | 1.176 | 0.320 | 0.657 |
 
@@ -169,11 +170,12 @@ clips: speaker-count accuracy 62%, mean speaker error rate
 
 ## 5. Application
 
-Streamlit app (`app/streamlit_app.py`): upload or choose a sample → Whisper transcript with timestamps
-(Nastaliq rendering, .txt/.srt export) → emotion distribution and timeline from the deployed model
-(**whisper_base + logreg**, test macro-F1 0.604) → pitch, pauses, speaking rate,
-Whisper language-ID and Code-Mixing Index → speaker turns → extractive keywords and key statements →
-Markdown/JSON report. Separate pages show model results, dataset statistics and limitations.
+Streamlit app (`app/streamlit_app.py`), deployed on Streamlit Community Cloud: upload a file, record from the
+microphone or pick a dataset example → one click runs everything → emotion card and timeline from the deployed
+model (**whisper_base + logreg**, test macro-F1 0.604) → Whisper large-v3-turbo (int8)
+transcript with timestamps and speaker labels (Nastaliq rendering, .txt/.srt export) → speaker turns → pitch,
+pauses and speaking rate → Markdown report. A second page shows model results, transcription accuracy,
+dataset statistics and limitations.
 
 ## 6. Limitations and responsible use
 
@@ -187,7 +189,7 @@ Markdown/JSON report. Separate pages show model results, dataset statistics and 
 
 ## 7. Conclusion
 
-Frozen pretrained transformer embeddings (whisper_base + logreg, macro-F1 0.604) clearly outperform the best classical model on hand-crafted features (XGBoost, 0.478) for SER on UrduSpeech under speaker-independent evaluation. The free-text paralinguistic annotations can be turned into usable, though noisy, supervision with a documented mapping. Off-the-shelf Whisper is far from the dataset's own automatic transcripts (2.1% WER against the manual benchmark): its best WER per subset is US-Std 32% (whisper-small, urdu), US-CS 57% (whisper-small, urdu), US-EngPk 23% (whisper-base, auto). Forcing Urdu helps Urdu and code-switched speech but writes English in Urdu script, so language handling matters as much as model size. Urdu-specific ASR fine-tuning is a clear next step. GPU fine-tuning of the SER encoder is the other main direction for future work.
+Frozen pretrained transformer embeddings (whisper_base + logreg, macro-F1 0.604) clearly outperform the best classical model on hand-crafted features (XGBoost, 0.478) for SER on UrduSpeech under speaker-independent evaluation. The free-text paralinguistic annotations can be turned into usable, though noisy, supervision with a documented mapping. Off-the-shelf Whisper is far from the dataset's own automatic transcripts (2.1% WER against the manual benchmark): its best WER per subset is US-Std 19% (whisper-large-v3-turbo, urdu), US-CS 44% (whisper-large-v3-turbo, urdu), US-EngPk 23% (whisper-base, auto). Forcing Urdu helps Urdu and code-switched speech but writes English in Urdu script, so language handling matters as much as model size. Urdu-specific ASR fine-tuning is a clear next step. GPU fine-tuning of the SER encoder is the other main direction for future work.
 
 ## References
 

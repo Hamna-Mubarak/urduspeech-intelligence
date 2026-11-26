@@ -3,7 +3,7 @@
 1. Annotation reliability: WER/CER of the corpus' own automatic (Gemini)
    transcriptions vs the manual `ground_truth`, on ALL benchmark rows
    (metadata only, no audio needed).
-2. Whisper base/small, decoding with language forced to Urdu vs. automatic
+2. Whisper base/small and large-v3-turbo (int8, faster-whisper), decoding with language forced to Urdu vs. automatic
    language detection, on the downloaded benchmark sample
    (fixed random 50 clips per subset = 150; ~4 s/clip on CPU). Uses the same `transcribe` function as the web app.
 3. Whisper language-ID distribution per subset (whisper-small).
@@ -18,14 +18,19 @@ import pandas as pd
 import soundfile as sf
 import torch
 
-from urduspeech.config import AUDIO_DIR, PROCESSED_DIR, REPORTS_DIR, SEED
+from urduspeech.config import ASR_MODEL_APP, AUDIO_DIR, PROCESSED_DIR, REPORTS_DIR, SEED
 from urduspeech.evaluation.metrics import asr_metrics, per_utterance_wer
-from urduspeech.inference.pipeline import language_probs, transcribe
+from urduspeech.inference.pipeline import is_ct2, language_probs, transcribe
 
 OUT = REPORTS_DIR / "results"
 PER_SUBSET = 50
 CONFIGS = [("openai/whisper-base", "urdu"), ("openai/whisper-base", None),
-           ("openai/whisper-small", "urdu"), ("openai/whisper-small", None)]
+           ("openai/whisper-small", "urdu"), ("openai/whisper-small", None),
+           (ASR_MODEL_APP, "urdu")]   # turbo: Urdu-forced only (the app setting); ~12 s/clip on 4 CPU threads
+
+
+def short(model: str) -> str:
+    return "whisper-large-v3-turbo" if is_ct2(model) else model.split("/")[-1]
 
 
 def annotation_reliability() -> pd.DataFrame:
@@ -56,14 +61,14 @@ def main() -> None:
     preds = pd.read_csv(pp).to_dict("records") if pp.exists() else []   # resumable
     done = {(p["model"], p["language"]) for p in preds}
     for model, lang in CONFIGS:
-        if (model.split("/")[-1], lang or "auto") in done:
+        if (short(model), lang or "auto") in done:
             continue
         t0 = time.time()
         for _, r in m.iterrows():
             y, _ = sf.read(AUDIO_DIR / r.local_file, dtype="float32")
             hyp = transcribe(y, language=lang, model_name=model)["text"]
             preds.append({"local_file": r.local_file, "subset": r.subset, "category": r.category,
-                          "duration_s": r.duration_s, "model": model.split("/")[-1],
+                          "duration_s": r.duration_s, "model": short(model),
                           "language": lang or "auto", "reference": r.ground_truth,
                           "dataset_auto": r.transcription, "hypothesis": hyp,
                           "wer": per_utterance_wer(r.ground_truth, hyp)})
@@ -80,6 +85,9 @@ def main() -> None:
     res.to_csv(OUT / "asr_results.csv", index=False)
     print(res)
 
+    if (OUT / "asr_language_id.csv").exists():
+        print("done")
+        return
     lid = []
     for _, r in m.iterrows():
         y, _ = sf.read(AUDIO_DIR / r.local_file, dtype="float32")

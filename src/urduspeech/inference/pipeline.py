@@ -80,9 +80,43 @@ def _whisper(model_name: str = ASR_MODEL):
     return proc, model
 
 
+def is_ct2(model_name: str) -> bool:
+    """CTranslate2 (faster-whisper) checkpoints, run with int8 weights on CPU."""
+    return "ct2" in model_name.lower() or "faster-whisper" in model_name.lower()
+
+
+@lru_cache(maxsize=1)
+def _fw(model_name: str):
+    import os
+    from faster_whisper import WhisperModel
+    threads = int(os.environ.get("URDUSPEECH_ASR_THREADS", min(8, os.cpu_count() or 2)))
+    return WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
+
+
+def _transcribe_ct2(y: np.ndarray, language: str | None, model_name: str) -> dict:
+    lang = {"urdu": "ur", "english": "en"}.get(language, language) if language else None
+    segs, _ = _fw(model_name).transcribe(y, language=lang, task="transcribe", beam_size=5,
+                                         condition_on_previous_text=False, vad_filter=True,
+                                         vad_parameters={"min_silence_duration_ms": 300})
+    segments = []
+    for s in segs:
+        text = collapse_repeats(s.text.strip())
+        if not text:
+            continue
+        if segments and text == segments[-1]["text"]:   # Whisper hallucination: same segment emitted twice
+            segments[-1]["end"] = min(float(s.end), len(y) / SAMPLE_RATE)
+            continue
+        segments.append({"start": float(s.start), "end": min(float(s.end), len(y) / SAMPLE_RATE), "text": text})
+    return {"text": " ".join(s["text"] for s in segments), "segments": segments, "model": model_name,
+            "language_forced": language}
+
+
 def transcribe(y: np.ndarray, language: str | None = "urdu", model_name: str = ASR_MODEL) -> dict:
     """Whisper transcription. Long audio is processed in 30-s windows aligned
-    to speech pauses; each window is decoded with timestamps."""
+    to speech pauses; each window is decoded with timestamps. CTranslate2
+    checkpoints are decoded with faster-whisper (beam 5, Silero VAD)."""
+    if is_ct2(model_name):
+        return _transcribe_ct2(y, language, model_name)
     import torch
     proc, model = _whisper(model_name)
     windows = _asr_windows(y)

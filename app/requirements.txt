@@ -12,3 +12,4 @@ streamlit>=1.40
 joblib
 speechbrain>=1.0
 jiwer
+faster-whisper>=1.1

@@ -33,7 +33,7 @@ Course: Machine Learning Fundamentals (AIC354), semester project.
 | Data | ASLP-lab/UrduSpeech (Hugging Face), CC BY 4.0 |
 | Main task | Speech Emotion Recognition (SER), 5 classes, speaker-independent evaluation |
 | Secondary tasks | Gender classification (reliable-label control task), Urdu ASR evaluation (WER/CER) |
-| Models | Logistic Regression, SVM, Random Forest, KNN, Gaussian NB, XGBoost; frozen WavLM-Base+, XLS-R-300M and Whisper-base encoders with trained heads; Whisper base/small for ASR |
+| Models | Logistic Regression, SVM, Random Forest, KNN, Gaussian NB, XGBoost; frozen WavLM-Base+, XLS-R-300M and Whisper-base encoders with trained heads; Whisper base/small and large-v3-turbo (int8) for ASR |
 | Compute | CPU only (12 cores, 15 GB RAM, no GPU) |
 
 **Contents**
@@ -633,6 +633,10 @@ md("""
 
 Run by `scripts/eval_asr.py` on a fixed random sample of 50 benchmark clips per subset (150 clips, the same
 for every configuration; CPU decoding takes ~4 s per clip). It uses the same `transcribe()` function as the web app.
+Three Whisper sizes are compared: base (74 M parameters) and small (244 M) through `transformers`, and
+**large-v3-turbo** (809 M, 4-layer decoder) converted to CTranslate2 with int8 weights and decoded with
+`faster-whisper` (beam 5, Silero VAD). int8 weights keep it at ~1.4 GB of RAM so it fits the free hosting tier;
+the web app uses it for transcription.
 References are the **manually corrected** `ground_truth` transcripts of US-benchmark. Text is normalised
 identically for reference and hypothesis (NFKC, Arabic/Urdu letter variants unified, diacritics and
 punctuation removed, Latin lower-cased).
@@ -658,7 +662,7 @@ lid.groupby("subset")[["Urdu", "English", "Hindi", "Punjabi"]].mean().loc[SUBSET
     color=["#2A4B9B", "#D9962B", "#9AA5B8", "#1A8F8F"]); ax[1].set(title="Whisper-small language-ID (mean probability)", xlabel=""); ax[1].tick_params(axis="x", rotation=0)
 plt.tight_layout(); savefig("asr")
 P = pd.read_csv(RES / "asr_predictions.csv")
-P[(P.model == "whisper-small") & (P.language == "urdu")].sort_values("wer")[["subset", "reference", "hypothesis", "wer"]].iloc[[0, 40, 80, 120]]
+P[(P.model == "whisper-large-v3-turbo") & (P.language == "urdu")].sort_values("wer")[["subset", "reference", "hypothesis", "wer"]].iloc[[0, 40, 80, 120]]
 """)
 
 md("""
@@ -747,11 +751,11 @@ The application (`app/streamlit_app.py`) wires these artefacts into a working pr
 | module | implementation |
 |---|---|
 | Upload & processing | ffmpeg decoding of WAV/MP3/M4A/OGG/FLAC → 16 kHz mono; size (25 MB), duration (10 min), silence and corruption checks |
-| Transcription | Whisper small/base with segment timestamps; Urdu forced or auto language; .txt/.srt download |
+| Transcription | Whisper large-v3-turbo (int8, faster-whisper) with Urdu forced and segment timestamps; .txt/.srt download |
 | Emotion | exported SER model: clips ≤11 s scored whole (as in training); longer audio in 6-s windows (3-s hop) → timeline + duration-weighted clip distribution |
-| Speech & language | pYIN pitch contour, pauses, speaking rate; Whisper language-ID per segment; script-based CMI |
+| Voice | pYIN pitch contour, pitch range, pauses, speaking rate (language-ID and CMI are analysed in this notebook) |
 | Speakers | energy VAD → ECAPA-TDNN speaker embeddings → agglomerative clustering; anonymous Speaker 1…n |
-| Summary | extractive keywords and key statements; Markdown/JSON report download |
+| Input & report | upload, in-browser microphone recording or bundled dataset examples; Markdown report download |
 | Dashboards | model comparison, confusion matrices, class-wise scores, subset results, ASR WER, dataset statistics |
 """)
 

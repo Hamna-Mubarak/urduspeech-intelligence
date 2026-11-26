@@ -24,3 +24,5 @@ SSL_ENCODER = "facebook/wav2vec2-base"           # used for frozen embeddings
 SSL_ENCODER_ALT = "microsoft/wavlm-base-plus"     # second SSL encoder for comparison
 ASR_MODEL = "openai/whisper-small"                # multilingual, supports Urdu ("ur")
 ASR_MODEL_FAST = "openai/whisper-base"
+# Whisper large-v3-turbo converted to CTranslate2 with int8 weights (~0.8 GB): used by the web app
+ASR_MODEL_APP = "Zoont/faster-whisper-large-v3-turbo-int8-ct2"

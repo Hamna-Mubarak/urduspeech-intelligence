@@ -21,3 +21,4 @@ nbformat
 nbconvert
 ipykernel
 speechbrain>=1.0
+faster-whisper>=1.1

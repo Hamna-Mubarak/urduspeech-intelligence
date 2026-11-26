@@ -85,7 +85,7 @@ All randomness is seeded (`SEED = 42` in `src/urduspeech/config.py`); the train/
 streamlit run app/streamlit_app.py
 ```
 
-The first analysis downloads Whisper-small, the ECAPA-TDNN speaker encoder and the SER encoder (~1.2 GB) into the Hugging
+The first analysis downloads Whisper large-v3-turbo (int8, ~0.8 GB), the ECAPA-TDNN speaker encoder and the SER encoder into the Hugging
 Face cache.
 
 ## Deployment
@@ -97,8 +97,8 @@ The live app runs on **Streamlit Community Cloud** (free), straight from this Gi
 3. App URL: `urduspeech-intelligence`. Under **Advanced settings** pick Python 3.12.
 4. Click **Deploy**. Streamlit Cloud installs `app/requirements.txt` (CPU PyTorch) and `packages.txt` (ffmpeg).
 
-The free machine has about 2.7 GB of memory, so the app detects the limit and selects Whisper base by default
-(Whisper small can still be chosen). The first analysis after a restart downloads the models and takes a few
+Transcription uses Whisper large-v3-turbo with int8 weights (faster-whisper), which needs about 1.4 GB of
+memory and fits the free machine (about 2.7 GB). The first analysis after a restart downloads the models and takes a few
 minutes.
 
 A Docker image is also provided (`deployment/Dockerfile`, `deployment/deploy_space.py`) for Hugging Face Spaces;
@@ -115,7 +115,7 @@ Speaker-independent test set, 5 emotion classes (chance macro-F1 ≈ 0.20):
 | Best classical | XGBoost | 0.478 (0.440–0.514) | 0.493 |
 | Gender (control task) | whisper_base + logreg | 0.938 | 0.938 |
 
-Whisper WER on the manually corrected benchmark (best setting per subset): US-Std 32% (whisper-small, urdu), US-CS 57% (whisper-small, urdu), US-EngPk 23% (whisper-base, auto).
+Whisper WER on the manually corrected benchmark (best setting per subset): US-Std 19% (whisper-large-v3-turbo, urdu), US-CS 44% (whisper-large-v3-turbo, urdu), US-EngPk 23% (whisper-base, auto).
 
 Speaker turns (60 synthetic test conversations): correct speaker count 62%, speaker error rate 14.5%.
 <!-- results:end -->
@@ -135,7 +135,7 @@ Audio and annotations: **ASLP-lab/UrduSpeech**, CC BY 4.0.
 }
 ```
 
-Pretrained models: `openai/whisper-small`, `openai/whisper-base`, `microsoft/wavlm-base-plus`,
+Pretrained models: `openai/whisper-small`, `openai/whisper-base`, `Zoont/faster-whisper-large-v3-turbo-int8-ct2` (int8 conversion of `openai/whisper-large-v3-turbo`), `microsoft/wavlm-base-plus`,
 `speechbrain/spkrec-ecapa-voxceleb`, `facebook/wav2vec2-xls-r-300m` (licences on each model card).
 
 ## Responsible use
