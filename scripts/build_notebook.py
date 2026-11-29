@@ -26,6 +26,10 @@ md(f"""
 
 **Live application:** {DEPLOY_URL}
 
+**GitHub repository:** https://github.com/Hamna-Mubarak/urduspeech-intelligence
+
+**Dataset:** https://huggingface.co/datasets/ASLP-lab/UrduSpeech
+
 Course: Machine Learning Fundamentals (AIC354), semester project.
 
 | | |
